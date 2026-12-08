@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { usePendingLeaves, useTodayLeaves } from '@/lib/hooks/use-leaves'
+import { usePendingLeaves } from '@/lib/hooks/use-leaves'
 import { WhosAway } from './WhosAway'
 import { formatDate, getFirstName, getGreeting, getInitials, pluralise } from '@/lib/utils'
 import type { LeaveRequest, Profile } from '@/lib/types'
@@ -29,7 +29,6 @@ function PersonRow({ leave, detail }: { leave: LeaveRequest; detail: string }) {
 
 export function AdminDashboard({ profile }: { profile: Profile }) {
   const { data: pending = [], isLoading: pendingLoading } = usePendingLeaves()
-  const { data: todayLeaves = [] } = useTodayLeaves()
 
   return (
     <div className="space-y-6">

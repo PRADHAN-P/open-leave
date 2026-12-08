@@ -86,7 +86,7 @@ export function buildLeaveReport(leaves: LeaveRequest[]): LeaveReportRow[] {
       map.set(leave.user_id, {
         userId: leave.user_id,
         fullName: leave.user?.full_name ?? 'Unknown',
-        department: (leave.user as any)?.department?.name ?? null,
+        department: leave.user?.department?.name ?? null,
         byType: {},
         total: 0,
       })

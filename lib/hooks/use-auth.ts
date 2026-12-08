@@ -39,7 +39,7 @@ export function useAuth() {
     })
 
     return () => subscription.unsubscribe()
-  }, [])
+  }, [supabase]) // stable: the browser client is a singleton
 
   async function signOut() {
     const { signOutAction } = await import('@/app/actions/auth')

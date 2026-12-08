@@ -33,9 +33,8 @@ export default function LoginPage() {
       toast.error(result.error)
       return
     }
-    // Full page navigation so the browser sends freshly-set auth cookies
-    // to the middleware on the next request (router.push uses a fetch which
-    // may race with cookie propagation in Next.js 14).
+    // Full page load on purpose, so the request carries the freshly-set auth cookies to the proxy
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign('/dashboard')
   }
 

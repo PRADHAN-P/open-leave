@@ -137,7 +137,7 @@ export function useUserApprovers(userId?: string) {
         .eq('user_id', userId)
       // Table may not exist yet (migration pending) — return empty rather than crash
       if (error) return []
-      return (data ?? []).map((r: any) => r.approver as Profile).filter(Boolean)
+      return (data ?? []).map((r) => r.approver as unknown as Profile).filter(Boolean)
     },
     enabled: !!userId,
     retry: false,

@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, type FieldErrors, type UseFormRegister, type UseFormSetValue } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { AlertCircle, ChevronDown, ChevronUp } from 'lucide-react'
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/dialog'
 import { useCreateUser, useUpdateProfile, useDepartments, useUsers, useUserApprovers, useSetUserApprovers } from '@/lib/hooks/use-users'
 import { useLeaveTypes } from '@/lib/hooks/use-leave-types'
-import type { Profile, LeaveType } from '@/lib/types'
+import type { Profile } from '@/lib/types'
 
 // ── Schemas ────────────────────────────────────────────────────────────────
 const createSchema = z.object({
@@ -51,7 +51,8 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
   const [showBalances, setShowBalances] = useState(false)
   const [balanceOverrides, setBalanceOverrides] = useState<Record<string, number>>({})
-  const [selectedApproverIds, setSelectedApproverIds] = useState<string[]>([])
+  // null = untouched, so the saved approvers show once they load
+  const [approverEdits, setApproverEdits] = useState<string[] | null>(null)
 
   const { data: departments = [] } = useDepartments()
   const { data: allUsers = [] } = useUsers()
@@ -60,6 +61,7 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
   const createUser = useCreateUser()
   const updateProfile = useUpdateProfile()
   const setUserApprovers = useSetUserApprovers()
+  const selectedApproverIds = approverEdits ?? existingApprovers.map((a) => a.id)
 
   // ── Create form ────────────────────────────────────────────────────────
   const createForm = useForm<CreateFormData>({
@@ -78,32 +80,6 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
     },
   })
 
-  // Seed approver selection when editing an existing user
-  useEffect(() => {
-    if (isEdit) {
-      setSelectedApproverIds(existingApprovers.map((a) => a.id))
-    }
-  }, [existingApprovers, isEdit])
-
-  // Reset when the dialog opens/closes or editUser changes
-  useEffect(() => {
-    setServerError(null)
-    setShowBalances(false)
-    setBalanceOverrides({})
-    if (!isEdit) setSelectedApproverIds([])
-
-    if (isEdit && editUser) {
-      editForm.reset({
-        full_name: editUser.full_name,
-        role: editUser.role,
-        department_id: editUser.department_id ?? undefined,
-        manager_id: editUser.manager_id ?? undefined,
-      })
-    } else {
-      createForm.reset({ role: 'user' })
-    }
-  }, [open, editUser?.id])
-
   const potentialManagers = allUsers.filter(
     (u) => u.role !== 'user' && u.id !== editUser?.id
   )
@@ -113,8 +89,8 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
   )
 
   function toggleApprover(id: string) {
-    setSelectedApproverIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    setApproverEdits(
+      selectedApproverIds.includes(id) ? selectedApproverIds.filter((x) => x !== id) : [...selectedApproverIds, id]
     )
   }
 
@@ -178,9 +154,9 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
           <form onSubmit={editForm.handleSubmit(handleEdit)} className="space-y-5">
             <FormFields
               isEdit
-              register={editForm.register}
+              register={editForm.register as unknown as UseFormRegister<CreateFormData>}
               errors={editForm.formState.errors}
-              setValue={editForm.setValue}
+              setValue={editForm.setValue as unknown as UseFormSetValue<CreateFormData>}
               departments={departments}
               managers={potentialManagers}
               defaultValues={{
@@ -290,9 +266,10 @@ export function UserForm({ open, onClose, editUser }: UserFormProps) {
 // ── Shared fields sub-component ────────────────────────────────────────────
 interface FormFieldsProps {
   isEdit: boolean
-  register: any
-  errors: any
-  setValue: any
+  // Edit fields are a subset of create fields, so both forms fit the create types
+  register: UseFormRegister<CreateFormData>
+  errors: FieldErrors<CreateFormData>
+  setValue: UseFormSetValue<CreateFormData>
   departments: { id: string; name: string }[]
   managers: Profile[]
   defaultValues: { role?: string; department_id?: string; manager_id?: string }
@@ -369,7 +346,7 @@ function FormFields({
         <Label>Role</Label>
         <Select
           defaultValue={defaultValues.role ?? 'user'}
-          onValueChange={(value) => setValue('role', value)}
+          onValueChange={(value) => setValue('role', value as CreateFormData['role'])}
         >
           <SelectTrigger>
             <SelectValue />

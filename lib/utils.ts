@@ -1,6 +1,6 @@
 import { type ClassValue, clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { format, differenceInBusinessDays, addDays, isWeekend, parseISO } from 'date-fns'
+import { format, addDays, isWeekend, parseISO } from 'date-fns'
 import type { PublicHoliday } from './types'
 
 export function cn(...inputs: ClassValue[]) {

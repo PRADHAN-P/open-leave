@@ -73,7 +73,7 @@ export default function UsersPage() {
 
       <UserTable users={filtered} loading={isLoading} readOnly={isReadOnly} />
 
-      <UserForm open={showCreateForm} onClose={() => setShowCreateForm(false)} />
+      <UserForm key={String(showCreateForm)} open={showCreateForm} onClose={() => setShowCreateForm(false)} />
     </div>
   )
 }

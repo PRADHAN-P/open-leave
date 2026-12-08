@@ -132,6 +132,7 @@ export function UserTable({ users, loading, readOnly }: UserTableProps) {
       </div>
 
       <UserForm
+        key={editUser?.id ?? 'closed'}
         open={!!editUser}
         onClose={() => setEditUser(null)}
         editUser={editUser}

@@ -755,6 +755,9 @@ on conflict (id) do nothing;
 
 commit;
 
+-- Make the API see new/changed functions straight away (otherwise RPC calls can 404 until it refreshes)
+notify pgrst, 'reload schema';
+
 -- ============================================================================
 -- AFTER RUNNING: make your first admin
 --   1. Supabase → Authentication → Users → Add user (tick "Auto confirm")
