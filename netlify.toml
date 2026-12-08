@@ -1,0 +1,4 @@
+[build.environment]
+  # NEXT_PUBLIC_* values are inlined into the browser bundle by design; the anon key is protected by RLS.
+  # SUPABASE_SERVICE_ROLE_KEY is still scanned.
+  SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_APP_NAME,NEXT_PUBLIC_LOGO_URL"

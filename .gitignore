@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# production
+build/
+
+# typescript
+*.tsbuildinfo
+
+# env (keep the example)
+.env*
+!.env.local.example
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# misc
+.DS_Store
+*.pem
+.vercel
+
+# IDE
+.idea/
+.vscode/
+
+# netlify
+.netlify/
+
+# private branding assets (not part of the open-source repo)
+public/brand/
