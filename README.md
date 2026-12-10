@@ -43,13 +43,23 @@ NEXT_PUBLIC_LOGO_URL=
 
 ### 3. Create First Admin User
 
-In Supabase Dashboard → **Authentication → Users**, create a user manually. Then in SQL Editor:
+Quickest for testing: run `supabase/test-data.sql` and log in as `admin@test.com` / `Password123!` (see below).
+
+For real use: in Supabase Dashboard → **Authentication → Users**, create a user manually. Then in SQL Editor:
 
 ```sql
 UPDATE profiles SET role = 'admin' WHERE email = 'your-email@company.com';
 ```
 
-Optional: run `supabase/test-data.sql` to load sample leave requests for `test@user.com`, and `supabase/test-data-remove.sql` to clear them.
+Optional: run `supabase/test-data.sql` in the SQL Editor to get ready-to-use test accounts (emails pre-confirmed, no verification needed) plus sample leave (pending, approved, declined):
+
+| Email | Password | Role |
+|---|---|---|
+| admin@test.com | Password123! | Admin |
+| user@test.com | Password123! | Employee |
+| temp@test.com | TempPass123! | Employee (admin-created style temp password) |
+
+Re-running it resets these accounts and their leave. `supabase/test-data-remove.sql` deletes them. Test only: never run it on production.
 
 ### 4. Install & Run
 

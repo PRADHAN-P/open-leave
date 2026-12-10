@@ -1,23 +1,15 @@
 -- ============================================================================
--- Removes everything created by test-data.sql (only the eeee… test rows),
--- and gives back any leave days those test approvals used.
+-- Removes everything test-data.sql created: the three test accounts and,
+-- via cascade, their profiles, leave requests, balances and notifications.
 -- Run in Supabase → SQL Editor.
 -- ============================================================================
 
 begin;
 
--- Cancelling approved requests fires the trigger that returns the days to the balance
-update public.leave_requests
-set status = 'cancelled'
-where id::text like 'eeee0000-0000-4000-8000-%' and status = 'approved';
+update public.leave_requests set approver_id = null
+where approver_id in (select id from auth.users
+                      where lower(email) in ('admin@test.com', 'user@test.com', 'temp@test.com'));
 
--- Notifications created for those requests (including the cancellations above)
-delete from public.notifications
-where leave_request_id in (
-  select id from public.leave_requests where id::text like 'eeee0000-0000-4000-8000-%'
-);
-
-delete from public.leave_requests
-where id::text like 'eeee0000-0000-4000-8000-%';
+delete from auth.users where lower(email) in ('admin@test.com', 'user@test.com', 'temp@test.com');
 
 commit;

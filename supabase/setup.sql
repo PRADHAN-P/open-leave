@@ -608,6 +608,12 @@ alter table public.notifications   enable row level security;
 alter table public.user_approvers  enable row level security;
 alter table public.smtp_settings   enable row level security;
 
+-- Newer Supabase projects don't auto-grant table access to the API roles.
+-- RLS above still decides which rows each user sees; anon (logged out) gets nothing.
+grant usage on schema public to authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated, service_role;
+
 -- Profiles
 drop policy if exists "profiles_select_all"    on public.profiles;
 drop policy if exists "profiles_update_own"    on public.profiles;
